@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const target = 'android/app/src/main/java/se/handla/prototype';
 fs.mkdirSync(target, {recursive:true});
-for (const name of ['MainActivity.java','PrimatNativePlugin.java']) {
+for (const name of ['MainActivity.java','PrimatNativePlugin.java','BackupNativePlugin.java']) {
   fs.copyFileSync(path.join('native/android',name),path.join(target,name));
 }
 const manifest='android/app/src/main/AndroidManifest.xml';
