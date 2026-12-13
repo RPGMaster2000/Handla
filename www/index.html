@@ -1,5 +1,7 @@
-<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#17664f"><title>Handla – inköpslista</title><style>
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#17664f"><title>Handla v0.2 – inköpslista</title><style>
 :root{color-scheme:light dark;--bg:#f4f6f2;--panel:#fff;--ink:#172923;--muted:#66756c;--line:#e1e8e1;--accent:#17664f;--accentInk:#fff;--soft:#e1f1e7;--danger:#a33737;--shadow:0 12px 35px #163c2012}*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #65ad91;outline-offset:2px}button{border:0;background:none}a{color:var(--accent)}.app{max-width:620px;margin:auto;min-height:100dvh;padding:0 18px 100px}.top{padding:24px 0 16px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;font-size:26px;letter-spacing:-1.3px}.brand span{color:var(--accent)}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}.icon{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;flex:none}.icon svg,nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hero{background:var(--accent);color:var(--accentInk);padding:19px;border-radius:23px;box-shadow:var(--shadow);margin-bottom:16px}.hero .eyebrow{color:#d8f1e6}.hero select{width:100%;border:0;background:#ffffff19;color:#fff;padding:10px 12px;border-radius:12px;font-weight:700;margin:7px 0 13px}.hero option{color:#172923;background:white}.stats{display:flex;justify-content:space-between;font-size:13px;color:#e5f5ec}.bar{height:6px;border-radius:5px;background:#ffffff36;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#c9ef9a;transition:width .2s}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px}.add{display:flex;gap:8px;align-items:center;margin-bottom:9px}.add input{flex:1;min-width:0}.field,input,textarea,select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;outline:none}textarea{resize:vertical;min-height:125px}.primary{background:var(--accent);color:var(--accentInk);border-radius:12px;padding:12px 16px;font-weight:750}.secondary{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 13px;font-weight:650}.subtle{color:var(--accent);font-weight:700;padding:8px 0}.danger{color:var(--danger)}.full{width:100%}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.muted{color:var(--muted);font-size:13px}.section-title{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.7px;text-transform:uppercase;margin:22px 4px 8px;display:flex;justify-content:space-between}.group{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden}.item{display:flex;align-items:center;min-height:62px;padding:9px 11px;gap:10px}.item+.item{border-top:1px solid var(--line)}.check{border:2px solid #9aada2;border-radius:9px;width:26px;height:26px;flex:none;display:grid;place-items:center;padding:0;font-size:18px}.check[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}.itemname{flex:1;text-align:left;padding:7px 0;overflow-wrap:anywhere;font-weight:650}.done .itemname{text-decoration:line-through;color:var(--muted)}.more{font-size:21px;color:var(--muted);padding:5px 9px}.empty{text-align:center;padding:32px 12px;color:var(--muted)}.empty strong{display:block;color:var(--ink);font-size:19px;margin-bottom:5px}.suggestions{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:3px}.chip{white-space:nowrap;background:var(--soft);color:var(--accent);font-size:13px;border-radius:20px;padding:6px 11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:7px 12px calc(7px + env(safe-area-inset-bottom));z-index:5}.bottom nav{max-width:600px;margin:auto;display:flex}.tab{flex:1;display:grid;justify-items:center;gap:3px;padding:8px 2px;color:var(--muted);font-size:12px;font-weight:650;border-radius:14px}.tab[aria-selected=true]{color:var(--accent);background:var(--soft)}h1{font-size:25px;letter-spacing:-.7px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}p{margin:5px 0 12px}.profile{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.profile:last-child{border:0}.profile .name{flex:1;font-weight:700}.order{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--line)}.order:last-child{border:0}.order .label{flex:1}.order .num{width:22px;color:var(--muted);font-size:12px}.small{padding:7px 10px;min-width:35px}.small:disabled{opacity:.3;cursor:default}.handle{cursor:grab;color:var(--muted);font-size:19px}.preview{display:grid;gap:8px;margin:10px 0}.previewrow{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}.previewrow input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);margin-top:8px}.previewrow input,.previewrow select{padding:9px}.previewrow select{margin-top:5px;font-size:13px}.warning{font-size:12px;color:#a86a19;margin-top:5px}.notice{position:fixed;bottom:83px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;max-width:90%;z-index:9;box-shadow:var(--shadow);font-size:14px;text-align:center}.overlay{position:fixed;inset:0;background:#0007;z-index:10;display:flex;align-items:flex-end;justify-content:center}.sheet{width:100%;max-width:620px;background:var(--panel);border-radius:24px 24px 0 0;padding:22px 20px calc(23px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto}.sheet label{display:block;font-size:13px;font-weight:700;margin:13px 0 5px}.sheet input,.sheet select{width:100%}.sheet .actions{margin-top:16px}.hidden{display:none!important}.count{font-variant-numeric:tabular-nums}.hint{margin-top:10px}.section-head{padding:10px 0 16px}.checklabel{display:flex!important;align-items:center;gap:8px}.checklabel input{width:19px!important;accent-color:var(--accent)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a17;--panel:#1b2822;--ink:#e7f2eb;--muted:#9aafa3;--line:#35443b;--accent:#7fd2a8;--accentInk:#10291e;--soft:#263f32;--danger:#ff9898;--shadow:none}:root:not([data-theme=light]) .hero{background:#215c43;color:white}:root:not([data-theme=light]) .hero select{color:white}}:root[data-theme=dark]{--bg:#111a17;--panel:#1b2822;--ink:#e7f2eb;--muted:#9aafa3;--line:#35443b;--accent:#7fd2a8;--accentInk:#10291e;--soft:#263f32;--danger:#ff9898;--shadow:none;color-scheme:dark}:root[data-theme=dark] .hero{background:#215c43;color:white}:root[data-theme=light]{color-scheme:light}@media(min-width:650px){.overlay{align-items:center}.sheet{border-radius:24px;max-width:480px}.app{padding-top:10px}}
+
+.price-panel{margin-top:16px}.price-panel button.full{margin-top:8px}.price-panel form{margin-top:12px}.price-panel select{width:100%;margin:8px 0}.price-item-info{padding:0 12px 10px 49px;display:grid;gap:2px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}.price-item-info .subtle{text-align:left;padding:0;white-space:normal}.price-total{margin-top:12px;display:grid;gap:2px}.price-total strong{font-size:23px}.price-total span{font-size:12px}.price-result{display:grid;gap:4px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line)}.price-result span,.price-result small{color:var(--muted)}button:disabled{opacity:.5;cursor:default}
 </style></head><body><main class="app"><header class="top"><div><div class="eyebrow">Din vardag, lite enklare</div><div class="brand">handla<span>.</span></div></div><button class="icon" id="theme" aria-label="Byt färgtema" title="Byt färgtema"></button></header><div id="view"></div></main><footer class="bottom"><nav aria-label="Huvudmeny"><button class="tab" data-tab="list"><span class="navicon"></span>Lista</button><button class="tab" data-tab="import"><span class="navicon"></span>Importera</button><button class="tab" data-tab="stores"><span class="navicon"></span>Butiker</button></nav></footer><div id="modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Redigera"><div class="sheet" id="sheet"></div></div><div id="toast" class="notice hidden" role="status"></div>
 <script>
 'use strict';
@@ -45,5 +47,178 @@ function renderPreview(){let p=document.querySelector('#preview');if(!p)return;i
 function renderStores(){if(editingProfile&&!s.profiles.some(p=>p.id===editingProfile))editingProfile=null;let p=s.profiles.find(p=>p.id===editingProfile);view.innerHTML=`<div class="section-head"><h1>Butiker</h1><p class="muted">Ordna avdelningarna efter hur du går genom varje butik.</p></div><div class="panel"><div class="row between"><h2>Butiksprofiler</h2><button class="primary small" id="newProfile">＋ Ny</button></div>${s.profiles.map(p=>`<div class="profile"><div class="name">${esc(p.name)}${p.id===profile().id?' <span class="muted">· Aktiv</span>':''}</div><button class="secondary small" data-profile="${esc(p.id)}">Ändra</button></div>`).join('')}<p class="muted hint">Förvalda profiler är exempel, inte verifierade butikslayouter.</p></div>${p?`<div class="panel"><h2>${esc(p.name)}</h2><p class="muted">Dra rader eller använd pilarna för att ändra ordningen. Ändringar sparas direkt.</p><div id="orderList">${p.order.map((c,i)=>`<div class="order" draggable="true" data-index="${i}"><span class="handle" aria-hidden="true">⠿</span><span class="num">${i+1}</span><span class="label">${esc(CATS[c])}</span><button class="secondary small" data-up="${i}" ${i===0?'disabled':''} aria-label="Flytta ${esc(CATS[c])} upp">↑</button><button class="secondary small" data-down="${i}" ${i===p.order.length-1?'disabled':''} aria-label="Flytta ${esc(CATS[c])} ned">↓</button></div>`).join('')}</div><div class="actions" style="margin-top:14px"><button class="secondary" id="renameProfile">Byt namn</button><button class="secondary" id="copyProfile">Kopiera</button></div><div class="actions" style="margin-top:8px"><button class="primary" id="activateProfile">Använd butik</button>${s.profiles.length>1?'<button class="secondary danger" id="removeProfile">Ta bort</button>':''}</div></div>`:''}`;document.querySelector('#newProfile').onclick=()=>profileModal();view.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{editingProfile=b.dataset.profile;renderStores();document.querySelector('#orderList')?.scrollIntoView({block:'nearest'})});if(p){function move(a,b){if(a===b||b<0||b>=p.order.length)return;let v=p.order.splice(a,1)[0];p.order.splice(b,0,v);save();renderStores()}view.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>move(+b.dataset.up,+b.dataset.up-1));view.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>move(+b.dataset.down,+b.dataset.down+1));view.querySelectorAll('.order').forEach(row=>{row.ondragstart=e=>e.dataTransfer.setData('text/plain',row.dataset.index);row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();let v=e.dataTransfer.getData('text/plain');if(/^\d+$/.test(v)&&+v<p.order.length)move(+v,+row.dataset.index)}});document.querySelector('#renameProfile').onclick=()=>profileModal(p,'rename');document.querySelector('#copyProfile').onclick=()=>profileModal(p,'copy');document.querySelector('#activateProfile').onclick=()=>{s.active=p.id;save();tab='list';render()};let del=document.querySelector('#removeProfile');if(del)del.onclick=()=>{showModal(`<h2>Ta bort ${esc(p.name)}?</h2><p>Inköpslistan påverkas inte.</p><div class="actions"><button class="secondary" id="closeModal">Avbryt</button><button class="primary" id="confirmDel">Ta bort</button></div>`);document.querySelector('#confirmDel').onclick=()=>{s.profiles=s.profiles.filter(x=>x.id!==p.id);if(s.active===p.id)s.active=s.profiles[0].id;editingProfile=null;save();closeModal();render()}}}}
 function profileModal(p,mode){showModal(`<div class="row between"><h2>${mode==='rename'?'Byt namn':mode==='copy'?'Kopiera butik':'Ny butik'}</h2><button class="icon" id="closeModal" aria-label="Stäng">✕</button></div><form id="profileForm"><label for="profileName">Butikens namn</label><input id="profileName" required placeholder="T.ex. Willys Eskilstuna" value="${esc(mode==='rename'?p.name:mode==='copy'?p.name+' – kopia':'')}">${!mode?`<label for="template">Utgå från</label><select id="template"><option value="default">Standardordning</option>${s.profiles.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>`:''}<div class="actions"><button class="primary" type="submit">Spara butik</button></div></form>`);document.querySelector('#profileForm').onsubmit=e=>{e.preventDefault();let n=document.querySelector('#profileName').value.trim();if(!n)return;if(mode==='rename'){p.name=n;editingProfile=p.id}else{let template=mode==='copy'?p:s.profiles.find(x=>x.id===document.querySelector('#template').value);let np={id:uid(),name:n,order:[...(template?.order||base)]};s.profiles.push(np);editingProfile=np.id;s.active=np.id}save();closeModal();renderStores()}}
 // Native wrappers can call this bridge when receiving a shared text intent.
-window.handlaImportText=function(text){if(typeof text!=='string')return;importText=text;preview=parseText(text);tab='import';render()};setTheme();render();
+window.handlaImportText=function(text){if(typeof text!=='string')return;importText=text;preview=parseText(text);tab='import';render()};
+
+// Handla 0.2 — Primat v3, local-only catalog and a shared 24-hour request budget.
+const PRICE_DAY=86400000, PRICE_API='https://primat.nu/api/v3';
+let pd={lastAttempt:0,stores:[],catalog:{},cursors:{},lastStatus:''}, priceReady=false, priceBusy=false, priceError='', dbPromise;
+function priceDB(){
+  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('handla-prices-v1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('state');
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Databasen är blockerad'));
+  });return dbPromise;
+}
+async function priceTx(write,fn){
+  const db=await priceDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('state',write?'readwrite':'readonly'), os=tx.objectStore('state'), req=os.get('catalog');let result,err;
+    req.onsuccess=()=>{try{const data=req.result||{lastAttempt:0,stores:[],catalog:{},cursors:{},lastStatus:''};result=fn(data);if(write)os.put(data,'catalog')}catch(e){err=e;tx.abort()}};
+    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(err||tx.error);tx.onabort=()=>reject(err||tx.error||new Error('Lagring avbruten'));
+  });
+}
+async function priceReload(){pd=await priceTx(false,d=>d);priceReady=true}
+function priceKey(){try{return localStorage.getItem('handla-primat-pk')||''}catch{return ''}}
+function priceStore(p=profile()){return typeof p.primatStore==='string'&&/^(ica|coop|willys|hemkop|lidl|citygross):[\w-]+$/.test(p.primatStore)?p.primatStore:''}
+function priceRows(store=priceStore()){return Object.values(pd.catalog[store]||{})}
+function priceNumber(x){return typeof x==='number'&&Number.isFinite(x)&&x>=0?x:null}
+function priceNormalize(raw,stamp){
+  const chain=String(raw.chain||''),store=String(raw.store_id||''),id=String(raw.product_id||'');
+  if(!/^(ica|coop|willys|hemkop|lidl|citygross)$/.test(chain)||!/^[\w-]+$/.test(store)||!id||!raw.name)return null;
+  const p=raw.prices||{},offer=p.offer||{};
+  return {id,store:chain+':'+store,name:String(raw.name),brand:String(raw.brand||''),category:String(raw.category||''),gtin:String(raw.gtin||''),amount:priceNumber(raw.amount),unit:String(raw.unit||''),soldByWeight:raw.sold_by_weight===true,available:raw.available!==false,regular:priceNumber(p.regular??raw.price),member:priceNumber(p.member??raw.member_price),multi:priceNumber(p.multiprice?.price??raw.multi_price),multiCount:priceNumber(p.multiprice?.quantity??raw.multi_count),offerUntil:String(offer.valid_until||raw.offer_valid_until||''),offerLabel:String(offer.label||raw.offer_label||''),changed:String(raw.changed_at||''),confirmed:String(raw.confirmed_at||''),fetched:stamp};
+}
+function priceFold(v){return String(v||'').toLocaleLowerCase('sv-SE').normalize('NFC').trim()}
+function priceSearch(q,rows=priceRows()){
+  const terms=priceFold(q).split(/\s+/).filter(Boolean);
+  return rows.filter(r=>terms.every(t=>priceFold(r.name+' '+r.brand+' '+r.gtin+' '+r.category).includes(t))).sort((a,b)=>{const aExact=priceFold(a.name)===priceFold(q),bExact=priceFold(b.name)===priceFold(q);return Number(bExact)-Number(aExact)||a.name.localeCompare(b.name,'sv')});
+}
+function priceMoney(v){return new Intl.NumberFormat('sv-SE',{style:'currency',currency:'SEK'}).format(v)}
+function priceDate(v){return v?new Date(v).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'Aldrig'}
+function priceRemaining(){return Math.max(0,PRICE_DAY-(Date.now()-pd.lastAttempt))}
+function priceStatus(){if(!priceReady)return 'Lokal prisdatabas laddas…';if(priceRemaining())return 'Nästa API-anrop tidigast '+priceDate(pd.lastAttempt+PRICE_DAY);return 'Ett API-anrop tillgängligt nu'}
+function priceSize(n,u){let factors={kg:['mass',1000],g:['mass',1],hg:['mass',100],l:['volume',1000],dl:['volume',100],cl:['volume',10],ml:['volume',1]};let f=factors[priceFold(u)];return f&&Number.isFinite(n)&&n>0?{kind:f[0],value:n*f[1]}:null}
+function pricePacks(i,r,override){
+  if(Number.isInteger(override)&&override>0)return override;
+  if(r.soldByWeight)return null;
+  if(!i.qty)return 1;
+  let q=normalizeUnit(i.qty);if(!q||!Number.isFinite(q.n)||q.n<=0)return null;
+  if(['','paket','förpackning','påse','burk','flaska','kartong','knippe','ask'].includes(q.u))return Number.isInteger(q.n)?q.n:null;
+  let wanted=priceSize(q.n,q.u),pack=priceSize(r.amount,r.unit);
+  return wanted&&pack&&wanted.kind===pack.kind?Math.ceil(wanted.value/pack.value):null;
+}
+function priceMatch(i){
+  const st=priceStore();if(!st)return null;
+  const link=i.priceLinks?.[st],r=link&&link.name===key(i.name)?pd.catalog[st]?.['p:'+link.product]:null;
+  if(r&&r.available)return {r,packs:pricePacks(i,r,link.qty===i.qty?link.packs:null),explicit:true};
+  const exact=priceRows(st).filter(p=>p.available&&priceFold(key(p.name))===priceFold(key(i.name)));
+  if(exact.length===1)return {r:exact[0],packs:pricePacks(i,exact[0],null),explicit:false};
+  return null;
+}
+function priceLine(i){
+  const m=priceMatch(i);if(!m||m.r.regular===null||m.packs===null)return null;
+  return Math.round(m.r.regular*m.packs*100)/100;
+}
+function priceRowLabel(r){return [r.brand,r.amount&&r.unit?r.amount+' '+r.unit:'',r.regular!==null?priceMoney(r.regular):'Pris saknas'].filter(Boolean).join(' · ')}
+function priceAttribution(){return '<p class="muted hint">Prisdata från <a href="https://primat.nu" target="_blank" rel="noopener noreferrer">primat.nu</a>. E-handelspriser kan avvika från hyllpriser. Sparade priser kan vara inaktuella.</p>'}
+async function priceRequest(mode,query=''){
+  if(priceBusy)return;
+  if(!priceReady){toast('Prislagringen är inte tillgänglig');return}
+  const apiKey=priceKey(),st=priceStore();
+  if(!/^primat_pk_[A-Za-z0-9_-]+$/.test(apiKey)){toast('Ange en publik Primat-nyckel under Butiker');return}
+  if(mode!=='stores'&&!st){toast('Koppla en fysisk butik först');return}
+  if(mode==='search'&&!query.trim()){toast('Ange ett sökord');return}
+  if(navigator.onLine===false){toast('Du är offline – lokala priser används');return}
+  priceBusy=true;priceError='';let reserved=false,cursor='';
+  try{
+    // Atomic IndexedDB transaction reserves the attempt before any fetch, including across tabs.
+    const stamp=Date.now();
+    const reservation=await priceTx(true,d=>{
+      if(stamp-d.lastAttempt<PRICE_DAY)return {ok:false};
+      cursor=mode==='page'?(d.cursors[st]||''):'';
+      d.lastAttempt=stamp;d.lastStatus='Påbörjat anrop';return {ok:true};
+    });
+    await priceReload();
+    if(!reservation.ok){toast(priceStatus());return}
+    reserved=true;render();
+    const url=new URL(PRICE_API+(mode==='stores'?'/stores':mode==='search'?'/products':'/prices'));
+    if(mode!=='stores'){url.searchParams.set('stores',st);url.searchParams.set('limit','100')}
+    if(mode==='search')url.searchParams.set('q',query.trim());
+    if(mode==='page'&&cursor)url.searchParams.set('cursor',cursor);
+    const response=await fetch(url,{headers:{Authorization:'Bearer '+apiKey},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(25000)});
+    const body=await response.json();
+    if(!response.ok)throw new Error(body.error?.code||'HTTP '+response.status);
+    if(!Array.isArray(body.data))throw new Error('Oväntat API-svar');
+    await priceTx(true,d=>{
+      if(mode==='stores'){
+        d.stores=body.data.filter(x=>x.available!==false&&x.chain&&x.store_id&&x.name).map(x=>({key:String(x.chain)+':'+String(x.store_id),name:String(x.name),city:String(x.city||''),tier:String(x.tier||'')}));
+      }else{
+        const catalog=d.catalog[st]||(d.catalog[st]={});
+        for(const raw of body.data){const row=priceNormalize(raw,stamp);if(row&&row.store===st){const old=catalog['p:'+row.id];if(old&&row.amount===null){row.amount=old.amount;row.unit=old.unit;row.soldByWeight=old.soldByWeight;row.confirmed=row.confirmed||old.confirmed}catalog['p:'+row.id]=row}}
+        if(mode==='page')d.cursors[st]=typeof body.next_cursor==='string'?body.next_cursor:'';
+      }
+      d.lastStatus='Senaste anrop: '+body.data.length+' '+(mode==='stores'?'butiker':'produktrader')+' · '+priceDate(stamp);
+    });
+    await priceReload();toast('Prisdata sparade lokalt');
+  }catch(e){priceError='Primat: '+String(e.message||e);if(reserved){try{await priceTx(true,d=>{d.lastStatus=priceError});await priceReload()}catch{}}toast(priceError)}
+  finally{priceBusy=false;render()}
+}
+function priceControls(){
+  const st=priceStore(),disabled=(!priceReady||priceBusy||!!priceRemaining()||!priceKey())?' disabled':'';
+  return '<section class="panel price-panel"><h2>Produktpriser</h2><p class="muted hint">'+esc(priceStatus())+'</p><p class="muted hint">'+esc(pd.lastStatus||'Inga prisuppgifter hämtade')+'</p>'+
+    (priceError?'<p class="warning">'+esc(priceError)+'</p>':'')+
+    (!st?'<p>Koppla denna profil till en fysisk butik under Butiker.</p><button class="secondary full" id="priceGoStores">Butiksinställningar</button>':
+    '<p>'+priceRows().length+' lokalt sparade produkter</p><form id="priceRemoteSearch"><label for="priceRemoteQuery">Hämta en produktgrupp (använder dagens anrop)</label><input id="priceRemoteQuery" placeholder="T.ex. mjölk"><button class="primary full" type="submit"'+disabled+'>Sök hos Primat</button></form><button class="secondary full" id="pricePage"'+disabled+'>'+(pd.cursors[st]?'Hämta nästa 100 katalograder':'Hämta första 100 katalograder')+'</button><button class="secondary full" id="priceBrowse">Sök i lokal produktdatabas</button>')+priceAttribution()+'</section>';
+}
+function priceLocalModal(item){
+  const store=priceStore(),rows=priceRows(store);if(!store){toast('Koppla en fysisk butik först');return}
+  showModal('<div class="row between"><h2>'+(item?'Välj produkt':'Lokala produkter')+'</h2><button class="icon" id="closeModal">✕</button></div><p class="muted hint">Ingen API-förbrukning. '+rows.length+' sparade produkter.</p><input id="priceLocalQuery" aria-label="Sök lokalt" placeholder="Sök produkt, märke eller EAN" value="'+esc(item?.name||'')+'">'+(item?'<label for="priceManualPacks">Antal förpackningar (valfritt)</label><input id="priceManualPacks" type="number" min="1" step="1" placeholder="Beräkna automatiskt"><button class="subtle" id="priceUnlink">Ta bort produktkoppling</button>':'')+'<div id="priceLocalResults"></div>'+priceAttribution());
+  const input=document.querySelector('#priceLocalQuery');
+  const results=document.querySelector('#priceLocalResults');
+  function draw(){
+    const matches=priceSearch(input.value,rows).slice(0,60);
+    results.innerHTML=matches.length?matches.map((r,j)=>'<button type="button" class="price-result" data-price-result="'+j+'"><strong>'+esc(r.name)+'</strong><span>'+esc(priceRowLabel(r))+'</span><small>Sparat '+esc(priceDate(r.fetched))+(r.member!==null?' · Medlem '+esc(priceMoney(r.member)):'')+'</small></button>').join(''):'<p class="muted">Ingen matchning i den lokala databasen.</p>';
+    results.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const r=matches[+b.dataset.priceResult];if(!r.available){toast('Produkten är inte tillgänglig');return}
+      if(item){const field=document.querySelector('#priceManualPacks');if(!field.checkValidity()){field.reportValidity();return}item.priceLinks=item.priceLinks||{};item.priceLinks[store]={product:r.id,name:key(item.name),qty:item.qty,packs:field.value?Number(field.value):null}}
+      else {let a={id:uid(),name:r.name,qty:'1',cat:classify(r.name),done:false,priceLinks:{[store]:{product:r.id,name:key(r.name),qty:'1',packs:1}}};s.items.push(a)}
+      save();closeModal();render();toast('Produkt vald');
+    });
+  }
+  input.oninput=draw;draw();
+  const unlink=document.querySelector('#priceUnlink');if(unlink)unlink.onclick=()=>{if(item.priceLinks)delete item.priceLinks[store];save();closeModal();render()};
+}
+const oldPriceItemHTML=itemHTML;
+itemHTML=function(i){
+  const orig=oldPriceItemHTML(i);if(!priceStore())return orig;
+  const m=priceMatch(i),line=priceLine(i);
+  const title=m?m.r.name+(m.r.brand?' · '+m.r.brand:''):'Välj lokal produkt';
+  const detail=m?(line!==null?priceMoney(line)+' · '+m.packs+' förp.':m.r.regular!==null?priceMoney(m.r.regular)+' / produkt · kontrollera mängd':'Pris saknas')+' · '+priceDate(m.r.fetched)+(Date.now()-m.r.fetched>=PRICE_DAY?' · äldre pris':''):'Pris saknas';
+  return orig.replace(/<\/div>$/,'</div><div class="price-item-info"><button class="subtle" data-price-item="'+esc(i.id)+'">'+esc(title)+'</button><span>'+esc(detail)+'</span></div>');
+};
+const oldPriceList=renderList;
+renderList=function(){
+  oldPriceList();
+  const active=s.items.filter(i=>!i.done),priced=active.map(priceLine).filter(n=>n!==null);
+  if(priceStore()){
+    view.querySelector('.hero')?.insertAdjacentHTML('beforeend','<div class="price-total"><strong>'+esc(priceMoney(priced.reduce((a,b)=>a+b,0)))+'</strong><span>Uppskattat för '+priced.length+' av '+active.length+' kvarvarande varor · ej medlemspris</span></div>');
+    view.querySelectorAll('[data-price-item]').forEach(b=>b.onclick=()=>priceLocalModal(s.items.find(i=>i.id===b.dataset.priceItem)));
+  }
+  view.insertAdjacentHTML('beforeend',priceControls());
+  const go=document.querySelector('#priceGoStores');if(go)go.onclick=()=>{tab='stores';editingProfile=profile().id;render()};
+  const page=document.querySelector('#pricePage');if(page)page.onclick=()=>priceRequest('page');
+  const search=document.querySelector('#priceRemoteSearch');if(search)search.onsubmit=e=>{e.preventDefault();priceRequest('search',document.querySelector('#priceRemoteQuery').value)};
+  const browse=document.querySelector('#priceBrowse');if(browse)browse.onclick=()=>priceLocalModal();
+};
+const oldPriceStores=renderStores;
+renderStores=function(){
+  oldPriceStores();
+  const p=s.profiles.find(x=>x.id===editingProfile)||profile();
+  const st=priceStore(p),disabled=(!priceReady||priceBusy||!!priceRemaining()||!priceKey())?' disabled':'';
+  view.insertAdjacentHTML('beforeend','<section class="panel price-panel"><h2>Primat – prisinställningar</h2><p class="muted hint">'+esc(priceStatus())+'</p><form id="priceKeyForm"><label for="priceKeyInput">Publik API-nyckel (primat_pk_…)</label><input id="priceKeyInput" type="password" autocomplete="off" value="'+esc(priceKey())+'" placeholder="primat_pk_…"><button class="secondary full" type="submit">Spara nyckel lokalt</button></form><p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Skapa webbnyckel hos Primat</a>. Tillåt webbursprunget '+esc(location.origin)+'. Använd aldrig en hemlig servernyckel.</p><button class="primary full" id="priceFetchStores"'+disabled+'>Hämta butiksregister (dagens anrop)</button><p class="muted hint">'+pd.stores.length+' butiker sparade lokalt.</p><h2>Koppla '+esc(p.name)+'</h2><label for="priceStoreFilter">Sök sparad butik</label><input id="priceStoreFilter" placeholder="Stad eller butiksnamn"><select id="priceStoreChoices" aria-label="Sparade butiker"></select><label for="priceStoreId">Butiks-ID (chain:store_id)</label><input id="priceStoreId" value="'+esc(st)+'" placeholder="T.ex. ica:123456"><button class="secondary full" id="priceSaveStore">Spara butikskoppling</button>'+priceAttribution()+'</section>');
+  document.querySelector('#priceKeyForm').onsubmit=e=>{
+    e.preventDefault();const k=document.querySelector('#priceKeyInput').value.trim();
+    if(k&&!/^primat_pk_[A-Za-z0-9_-]+$/.test(k)){toast('Endast publika primat_pk_-nycklar tillåts');return}
+    try{if(k)localStorage.setItem('handla-primat-pk',k);else localStorage.removeItem('handla-primat-pk');toast('Nyckeln sparad lokalt');render()}catch{toast('Nyckeln kunde inte sparas')}
+  };
+  document.querySelector('#priceFetchStores').onclick=()=>priceRequest('stores');
+  const search=document.querySelector('#priceStoreFilter'),choices=document.querySelector('#priceStoreChoices'),id=document.querySelector('#priceStoreId');
+  function options(){const q=priceFold(search.value);const found=pd.stores.filter(x=>priceFold(x.name+' '+x.city+' '+x.key).includes(q)).slice(0,150);choices.innerHTML='<option value="">Välj en sparad butik</option>'+found.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.name+' · '+x.city+(x.tier==='offers_only'?' (begränsat sortiment)':''))+'</option>').join('')}
+  search.oninput=options;options();choices.onchange=()=>{if(choices.value)id.value=choices.value};
+  document.querySelector('#priceSaveStore').onclick=()=>{const v=id.value.trim();if(v&&!/^(ica|coop|willys|hemkop|lidl|citygross):[\w-]+$/.test(v)){toast('Fel format på butiks-ID');return}p.primatStore=v;save();toast('Butikskoppling sparad');render()};
+};
+priceReload().then(()=>{render()}).catch(()=>{priceError='Lokal prisdatabas kunde inte öppnas. API-anrop spärrade.';render()});
+window.addEventListener('focus',()=>priceReload().then(()=>{const status=document.querySelector('.price-panel .hint');if(status)status.textContent=priceStatus()}).catch(()=>{}));
+
+setTheme();render();
 </script></body></html>
