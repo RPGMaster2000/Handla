@@ -69,3 +69,7 @@ Webbversionen finns kvar på GitHub Pages. Android-bygget använder Capacitor 8 
 Privat nyckel krypteras med AES-GCM och en nyckel i Android Keystore. Webbläsaren kan endast använda publik nyckel. Android skickar den privata nyckeln enbart till Primats tillåtna HTTPS-endpoints, utan omdirigeringar. Ingen nyckel ska anges som byggvariabel eller GitHub-secret. Ingen realtidslagerstatus.
 
 Det finns en separat beständig native 24-timmarsspärr och den befintliga IndexedDB-spärren. Även misslyckade anrop räknas. Katalogen uppdateras successivt, inte hela sortimentet på en gång. APK och webbapp har separata lokala lagringsutrymmen. Test-APK:n använder runnerns debug-signatur: uppdateringar mellan byggen kan kräva ominstallation och därmed innebära att lokala data försvinner; fast release-signering återstår för kontinuerliga uppdateringar. APK-bygge, native dialog och live-API måste verifieras praktiskt före regelbunden användning.
+
+## v0.6.2 – Manuella API-anrop
+
+Den tidigare lokala 24-timmarsspärren är borttagen för manuella hämtningar i både webb och Android. Primats egna anrops- och radbudgetar gäller. Automatisk Android-uppdatering är fortfarande högst en gång per dygn. Hämta produktdata direkt från den kopplade butiksprofilen; varje tryck hämtar en katalogsida för just den profilen. Ett fel från Primat visas med felkod och förklaring. Äldre beskrivningar av en manuell dygnsspärr ovan gäller tidigare versioner.
