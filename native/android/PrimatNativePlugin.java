@@ -30,7 +30,6 @@ import javax.net.ssl.HttpsURLConnection;
 @CapacitorPlugin(name = "PrimatNative")
 public class PrimatNativePlugin extends Plugin {
     private static final String ALIAS = "smahandla.primat.aes.v1";
-    private static final long DAY = 86400000L;
     private static final Object LOCK = new Object();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
@@ -128,9 +127,8 @@ public class PrimatNativePlugin extends Plugin {
                 synchronized (LOCK) {
                     secret = readKey();
                     if (secret.isEmpty()) { call.reject("Privat nyckel saknas."); return; }
-                    long now = System.currentTimeMillis(), last = prefs().getLong("lastAttempt", 0L);
-                    if (now - last < DAY) { call.reject("Nästa anrop tillgängligt efter 24 timmar."); return; }
-                    if (!prefs().edit().putLong("lastAttempt", now).commit()) { call.reject("Anropsgränsen kunde inte sparas."); return; }
+                    long now = System.currentTimeMillis();
+                    if (!prefs().edit().putLong("lastAttempt", now).commit()) { call.reject("Anropets tidpunkt kunde inte sparas."); return; }
                 }
                 connection = (HttpsURLConnection) url.openConnection();
                 connection.setInstanceFollowRedirects(false);
