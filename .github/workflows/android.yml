@@ -27,6 +27,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Require permanent signing key
+        env:
+          SMAHANDLA_SIGNING: ${{ secrets.SMAHANDLA_SIGNING }}
+        run: |
+          if [ -z "$SMAHANDLA_SIGNING" ]; then
+            echo "::error::Add the private SMAHANDLA_SIGNING repository Actions secret before building. Unsigned or temporary APKs are not published."
+            exit 1
+          fi
       - name: Install Android SDK
         shell: bash
         run: |
@@ -46,8 +54,25 @@ jobs:
       - name: Build test APK
         working-directory: android
         run: bash gradlew --no-daemon assembleDebug
-      - name: Prepare downloadable APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Smahandla.apk
+      - name: Sign APK with permanent key
+        env:
+          SMAHANDLA_SIGNING: ${{ secrets.SMAHANDLA_SIGNING }}
+        shell: bash
+        run: |
+          set -eu
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/smahandla.p12" "$RUNNER_TEMP/smahandla.pass"' EXIT
+          python - <<'PY'
+          import json, os, base64, pathlib
+          secret=json.loads(os.environ["SMAHANDLA_SIGNING"])
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          (root/"smahandla.p12").write_bytes(base64.b64decode(secret["keystore"],validate=True))
+          (root/"smahandla.pass").write_text(secret["password"]+"\n")
+          PY
+          SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$SIGNER" sign --ks "$RUNNER_TEMP/smahandla.p12" --ks-type PKCS12 --ks-key-alias smahandla --ks-pass "file:$RUNNER_TEMP/smahandla.pass" --key-pass "file:$RUNNER_TEMP/smahandla.pass" --out Smahandla.apk android/app/build/outputs/apk/debug/app-debug.apk
+          "$SIGNER" verify --print-certs Smahandla.apk | tee "$RUNNER_TEMP/smahandla-cert.txt"
+          grep -qi 'SHA-256 digest: a2fc1ae48d0fd897b0a142731557381c4054d3388e4870f2aab1e1d34c86ae20' "$RUNNER_TEMP/smahandla-cert.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: Smahandla-Android
