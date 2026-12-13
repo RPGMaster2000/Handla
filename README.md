@@ -73,3 +73,9 @@ Det finns en separat beständig native 24-timmarsspärr och den befintliga Index
 ## v0.6.2 – Manuella API-anrop
 
 Den tidigare lokala 24-timmarsspärren är borttagen för manuella hämtningar i både webb och Android. Primats egna anrops- och radbudgetar gäller. Automatisk Android-uppdatering är fortfarande högst en gång per dygn. Hämta produktdata direkt från den kopplade butiksprofilen; varje tryck hämtar en katalogsida för just den profilen. Ett fel från Primat visas med felkod och förklaring. Äldre beskrivningar av en manuell dygnsspärr ovan gäller tidigare versioner.
+
+## v0.6.6 – Beständiga uppdateringar och säkerhetskopiering
+
+Avbockade varor stannar i respektive avdelning. Manuella kategorival sparas automatiskt. Under Inställningar → Säkerhetskopiering kan butiker, avdelningar, inköpslista inklusive avbockning, historik, kategorival och appinställningar exporteras till JSON och återställas. Primats API-nyckel och prisdatabas ingår inte. Säkerhetskopian är privat och bör sparas utanför appen.
+
+Android-bygget kräver nu repository Actions secret `SMAHANDLA_SIGNING` med ägarens privata JSON-signering (keystore och password). Lägg aldrig signeringsfilen i Git-repot. Byggflödet verifierar den fasta certifikatidentiteten före publicering. App-ID och lokal lagringsnyckel är oförändrade. Första installationen med den nya signaturen är en engångsövergång från tidigare temporärt signerade APK-filer. Android kan neka uppdatering av en äldre APK signerad med en annan nyckel; avinstallera inte den gamla appen innan dess data har säkrats. Gamla APK-filer har inte den nya exportfunktionen. Därefter bevarar vanliga uppdateringar appens lokala data när paketnamn och signatur matchar. APK-signering och native filväljare behöver verifieras i ett riktigt bygge.
