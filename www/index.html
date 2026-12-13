@@ -337,8 +337,8 @@ function priceSearch(q,rows=priceRows()){
 function priceMoney(v){return new Intl.NumberFormat('sv-SE',{style:'currency',currency:'SEK'}).format(v)}
 function priceDate(v){return v?new Date(v).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'Aldrig'}
 function priceLastAttempt(){return Math.max(pd.lastAttempt||0,nativePrimatState.lastAttempt||0)}
-function priceRemaining(){return Math.max(0,PRICE_DAY-(Date.now()-priceLastAttempt()))}
-function priceStatus(){if(!priceReady)return 'Lokal prisdatabas laddas…';if(priceRemaining())return 'Nästa API-anrop tidigast '+priceDate(priceLastAttempt()+PRICE_DAY);return 'Ett API-anrop tillgängligt nu'}
+function autoPriceDue(){return Date.now()-priceLastAttempt()>=PRICE_DAY}
+function priceStatus(){if(!priceReady)return 'Lokal prisdatabas laddas…';if(priceBusy)return 'Hämtar data från Primat…';return 'Manuell hämtning tillgänglig · Primats abonnemangsgränser gäller'}
 function priceSize(n,u){let factors={kg:['mass',1000],g:['mass',1],hg:['mass',100],l:['volume',1000],dl:['volume',100],cl:['volume',10],ml:['volume',1]};let f=factors[priceFold(u)];return f&&Number.isFinite(n)&&n>0?{kind:f[0],value:n*f[1]}:null}
 function pricePacks(i,r,override){
   if(Number.isInteger(override)&&override>0)return override;
@@ -363,22 +363,20 @@ function priceLine(i){
 }
 function priceRowLabel(r){return [r.brand,r.amount&&r.unit?r.amount+' '+r.unit:'',r.regular!==null?priceMoney(r.regular):'Pris saknas'].filter(Boolean).join(' · ')}
 function priceAttribution(){return '<p class="muted hint">Prisdata från <a href="https://primat.nu" target="_blank" rel="noopener noreferrer">primat.nu</a>. E-handelspriser kan avvika från hyllpriser. Sparade priser kan vara inaktuella.</p>'}
-async function priceRequest(mode,query=''){
+async function priceRequest(mode,query='',storeOverride=''){
   if(!primatEnabled())return;
   if(priceBusy)return;
   if(!priceReady){toast('Prislagringen är inte tillgänglig');return}
-  const apiKey=priceKey(),st=priceStore();
+  const apiKey=priceKey(),st=storeOverride||priceStore();
   if(!priceHasKey()){toast('Ange Primat-nyckel under Inställningar');return}
-  if(priceRemaining()){toast(priceStatus());return}
   if(mode!=='stores'&&!st){toast('Koppla en fysisk butik först');return}
   if(mode==='search'&&!query.trim()){toast('Ange ett sökord');return}
   if(navigator.onLine===false){toast('Du är offline – lokala priser används');return}
   priceBusy=true;priceError='';let reserved=false,cursor='';
   try{
-    // Atomic IndexedDB transaction reserves the attempt before any fetch, including across tabs.
+    // Persist attempt time for the optional automatic daily refresh; manual requests are not time-gated.
     const stamp=Date.now();
     const reservation=await priceTx(true,d=>{
-      if(stamp-d.lastAttempt<PRICE_DAY)return {ok:false};
       cursor=mode==='page'?(d.cursors[st]||''):'';
       d.lastAttempt=stamp;d.lastStatus='Påbörjat anrop';return {ok:true};
     });
@@ -392,7 +390,11 @@ async function priceRequest(mode,query=''){
     let body,status;
     if(nativePrimat){const res=await nativePrimat.request({url:url.href});status=res.status;body=JSON.parse(res.body)}
     else{const response=await fetch(url,{headers:{Authorization:'Bearer '+apiKey},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(25000)});status=response.status;body=await response.json()}
-    if(status<200||status>=300)throw new Error(body.error?.code||'HTTP '+status);
+    if(status<200||status>=300){
+      const code=body.error?.code||'HTTP '+status;
+      const explanation={rate_limited:'Primats anropsgräns nådd. Försök igen senare.',daily_row_budget_exceeded:'Primats dagliga produktradsbudget är slut.',invalid_api_key:'API-nyckeln är ogiltig eller har löpt ut.',tryout_expired:'Primats testperiod har löpt ut.',tryout_used:'Primats testanrop är förbrukat.',upgrade_required:'Ditt Primat-abonnemang tillåter inte detta anrop.',trial_required:'Primat kräver en aktiv testperiod eller ett abonnemang.'};
+      throw new Error((explanation[code]||(status===429?'Primats anropsgräns nådd. Försök igen senare.':String(body.error?.message||code).slice(0,220)))+' ('+code+')');
+    }
     if(!Array.isArray(body.data))throw new Error('Oväntat API-svar');
     await priceTx(true,d=>{
       if(mode==='stores'){
@@ -409,11 +411,11 @@ async function priceRequest(mode,query=''){
   finally{await refreshNativePrimat();priceBusy=false;render()}
 }
 function priceControls(){
-  const st=priceStore(),disabled=(!priceReady||priceBusy||!!priceRemaining()||!priceHasKey())?' disabled':'';
+  const st=priceStore(),disabled=(!priceReady||priceBusy||!priceHasKey())?' disabled':'';
   return '<section class="panel price-panel"><h2>Produktpriser</h2><p class="muted hint">'+esc(priceStatus())+'</p><p class="muted hint">'+esc(pd.lastStatus||'Inga prisuppgifter hämtade')+'</p>'+
     (priceError?'<p class="warning">'+esc(priceError)+'</p>':'')+
     (!st?'<p>Koppla denna profil till en fysisk butik under Butiker.</p><button class="secondary full" id="priceGoStores">Butiksinställningar</button>':
-    '<p>'+priceRows().length+' lokalt sparade produkter</p><form id="priceRemoteSearch"><label for="priceRemoteQuery">Hämta en produktgrupp (använder dagens anrop)</label><input id="priceRemoteQuery" placeholder="T.ex. mjölk"><button class="primary full" type="submit"'+disabled+'>Sök hos Primat</button></form><button class="secondary full" id="pricePage"'+disabled+'>'+(pd.cursors[st]?'Hämta nästa katalogsida':'Hämta katalogsida')+'</button><button class="secondary full" id="priceBrowse">Sök i lokal produktdatabas</button>')+priceAttribution()+'</section>';
+    '<p>'+priceRows().length+' lokalt sparade produkter</p><form id="priceRemoteSearch"><label for="priceRemoteQuery">Hämta en produktgrupp</label><input id="priceRemoteQuery" placeholder="T.ex. mjölk"><button class="primary full" type="submit"'+disabled+'>Sök hos Primat</button></form><button class="secondary full" id="pricePage"'+disabled+'>'+(pd.cursors[st]?'Hämta nästa katalogsida':'Hämta katalogsida')+'</button><button class="secondary full" id="priceBrowse">Sök i lokal produktdatabas</button>')+priceAttribution()+'</section>';
 }
 function priceLocalModal(item){
   if(!primatEnabled())return;
@@ -460,8 +462,8 @@ const oldPriceStores=renderStores;
 renderStores=function(){
   oldPriceStores();
   const p=s.profiles.find(x=>x.id===editingProfile)||profile();
-  const st=priceStore(p),disabled=(!priceReady||priceBusy||!!priceRemaining()||!priceHasKey())?' disabled':'';
-  view.insertAdjacentHTML('beforeend','<section class="panel price-panel"><h2>Primat – butik och produkter</h2><p class="muted hint">'+esc(priceStatus())+'</p>'+(nativePrimat?'<p class="muted hint">'+(nativePrimatState.hasKey?'Privat nyckel sparad krypterat':'Privat nyckel saknas')+'</p><button class="secondary full" id="nativeTechKey">Ange eller byt privat nyckel</button>':'<form id="priceKeyForm"><label for="priceKeyInput">Publik API-nyckel (primat_pk_…)</label><input id="priceKeyInput" type="password" autocomplete="off" value="'+esc(priceKey())+'" placeholder="primat_pk_…"><button class="secondary full" type="submit">Spara nyckel lokalt</button></form><p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Skapa webbnyckel hos Primat</a>. Tillåt webbursprunget '+esc(location.origin)+'. Använd aldrig en hemlig servernyckel.</p>')+'<button class="primary full" id="priceFetchStores"'+disabled+'>Hämta butiksregister (dagens anrop)</button><p class="muted hint">'+pd.stores.length+' butiker sparade lokalt.</p><h2>Koppla '+esc(p.name)+'</h2><label for="priceStoreFilter">Sök sparad butik</label><input id="priceStoreFilter" placeholder="Stad eller butiksnamn"><select id="priceStoreChoices" aria-label="Sparade butiker"></select><label for="priceStoreId">Butiks-ID (chain:store_id)</label><input id="priceStoreId" value="'+esc(st)+'" placeholder="T.ex. ica:123456"><button class="secondary full" id="priceSaveStore">Spara butikskoppling</button>'+priceAttribution()+'</section>');
+  const st=priceStore(p),disabled=(!priceReady||priceBusy||!priceHasKey())?' disabled':'';
+  view.insertAdjacentHTML('beforeend','<section class="panel price-panel"><h2>Primat – butik och produkter</h2><p class="muted hint">'+esc(priceStatus())+'</p>'+(nativePrimat?'<p class="muted hint">'+(nativePrimatState.hasKey?'Privat nyckel sparad krypterat':'Privat nyckel saknas')+'</p><button class="secondary full" id="nativeTechKey">Ange eller byt privat nyckel</button>':'<form id="priceKeyForm"><label for="priceKeyInput">Publik API-nyckel (primat_pk_…)</label><input id="priceKeyInput" type="password" autocomplete="off" value="'+esc(priceKey())+'" placeholder="primat_pk_…"><button class="secondary full" type="submit">Spara nyckel lokalt</button></form><p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Skapa webbnyckel hos Primat</a>. Tillåt webbursprunget '+esc(location.origin)+'. Använd aldrig en hemlig servernyckel.</p>')+'<button class="primary full" id="priceFetchStores"'+disabled+'>Hämta butiksregister</button><p class="muted hint">'+pd.stores.length+' butiker sparade lokalt.</p><h2>Koppla '+esc(p.name)+'</h2><label for="priceStoreFilter">Sök sparad butik</label><input id="priceStoreFilter" placeholder="Stad eller butiksnamn"><select id="priceStoreChoices" aria-label="Sparade butiker"></select><label for="priceStoreId">Butiks-ID (chain:store_id)</label><input id="priceStoreId" value="'+esc(st)+'" placeholder="T.ex. ica:123456"><button class="secondary full" id="priceSaveStore">Spara butikskoppling</button>'+priceAttribution()+'</section>');
   if(nativePrimat){document.querySelector('#nativeTechKey').onclick=configureNativePrimat}else document.querySelector('#priceKeyForm').onsubmit=e=>{
     e.preventDefault();const k=document.querySelector('#priceKeyInput').value.trim();
     if(k&&!/^primat_pk_[A-Za-z0-9_-]+$/.test(k)){toast('Endast publika primat_pk_-nycklar tillåts');return}
@@ -476,7 +478,7 @@ renderStores=function(){
 async function autoPrimatUpdate(){
   if(!nativePrimat||!primatEnabled()||!priceReady||priceBusy||tab!=='list'||!modal.classList.contains('hidden')||navigator.onLine===false)return;
   await refreshNativePrimat();
-  if(!priceHasKey()||!priceStore()||priceRemaining()||priceBusy||!modal.classList.contains('hidden')||tab!=='list')return;
+  if(!priceHasKey()||!priceStore()||!autoPriceDue()||priceBusy||!modal.classList.contains('hidden')||tab!=='list')return;
   await priceRequest('page');
 }
 priceReload().then(async()=>{await refreshNativePrimat();render();await autoPrimatUpdate()}).catch(()=>{priceError='Lokal prisdatabas kunde inte öppnas. API-anrop spärrade.';render()});
@@ -516,7 +518,7 @@ function drawAssortment(store){
   if(store!==priceStore())return;
   const rows=priceRows(store),items=s.items.filter(i=>!i.done),results=items.map(i=>({i,...assortmentStatus(i,rows,store)}));
   const counts={found:0,old:0,possible:0,unavailable:0,unknown:0};results.forEach(x=>counts[x.kind]++);
-  const info=pd.stores.find(x=>x.key===store),canFetch=priceReady&&!priceBusy&&!priceRemaining()&&priceHasKey()&&navigator.onLine!==false;
+  const info=pd.stores.find(x=>x.key===store),canFetch=priceReady&&!priceBusy&&priceHasKey()&&navigator.onLine!==false;
   showModal('<div class="row between"><h2>Finns produkterna?</h2><button class="icon" id="closeModal" aria-label="Stäng">✕</button></div><p class="muted">'+esc(info?.name||profile().name)+' · '+rows.length+' sparade produkter</p>'+
   '<div class="assortment-summary">'+counts.found+' av '+items.length+' hittade i sparat sortiment</div>'+
   (info?.tier==='offers_only'?'<p class="warning">Butiken har endast delvis sortimentsdata, huvudsakligen kampanjer.</p>':'')+
@@ -526,7 +528,7 @@ function drawAssortment(store){
   (x.rows.length?'<div class="muted hint">'+esc(x.rows.slice(0,3).map(p=>p.name+(p.available===false?' (otillgänglig)':'')).join(' · '))+(x.rows.length>3?' + '+(x.rows.length-3)+' till':'')+'</div><small class="muted">Senast sparat: '+esc(priceDate(Math.max(...x.rows.map(p=>p.fetched||0))))+'</small>':'')+
   '<div class="row">'+(x.kind==='possible'||x.kind==='unknown'||x.kind==='unavailable'?'<button class="subtle" data-assortment-choose="'+j+'">Välj produkt</button>':'')+
   (x.kind!=='found'&&canFetch?'<button class="secondary small" data-assortment-search="'+j+'">Kontrollera vara</button>':'')+'</div></div>').join(''):'<p>Inga kvarvarande varor.</p>')+'</div>'+
-  (results.some(x=>x.kind!=='found')?'<p class="muted hint">'+esc(canFetch?'Du kan kontrollera en osäker vara online idag.':priceRemaining()?'Fler uppgifter kan hämtas tidigast '+priceDate(priceLastAttempt()+PRICE_DAY)+'.':'Onlinekontroll är inte tillgänglig just nu.')+'</p>':'')+priceAttribution());
+  (results.some(x=>x.kind!=='found')?'<p class="muted hint">'+esc(canFetch?'Du kan kontrollera en osäker vara online.':'Onlinekontroll är inte tillgänglig just nu.')+'</p>':'')+priceAttribution());
   document.querySelectorAll('[data-assortment-choose]').forEach(b=>b.onclick=()=>priceLocalModal(results[+b.dataset.assortmentChoose].i));
   document.querySelectorAll('[data-assortment-search]').forEach(b=>b.onclick=async()=>{
     if(store!==priceStore()||priceBusy)return;
@@ -555,7 +557,7 @@ function openSettings(){
   showModal('<div class="row between"><h2>Inställningar</h2><button class="icon" id="closeModal" aria-label="Stäng">✕</button></div><p class="muted">Utseende</p><div class="theme-options">'+['auto','light','dark'].map(t=>'<button class="secondary '+(s.theme===t?'chosen':'')+'" data-ui-theme="'+t+'">'+({auto:'System',light:'Ljust',dark:'Mörkt'}[t])+'</button>').join('')+'</div>'+
   '<section class="primat-option"><div class="row between"><div><h2>Primat</h2><span class="muted">Valfri pris- och sortimentstjänst</span></div><label class="primat-toggle"><input type="checkbox" id="enablePrimat" role="switch" aria-label="Aktivera Primat" '+(enabled?'checked':'')+'><span aria-hidden="true"></span></label></div>'+
   '<ul class="primat-benefits"><li>Produktpriser och medlemspriser</li><li>Beräknad inköpskostnad</li><li>Butikens sortiment och produktmatchning</li><li>Lokalt sparade produktuppgifter</li></ul><p class="muted primat-caveat">Sortimentsstatus, inte lagersaldo i realtid. API-nyckel krävs.</p>'+
-  (enabled?'<div class="primat-config">'+(nativePrimat?'<p class="muted hint">'+(nativePrimatState.hasKey?'Privat nyckel sparad krypterat':'Ingen privat nyckel sparad')+'</p><button class="secondary full" id="nativeKey">'+(nativePrimatState.hasKey?'Byt privat nyckel':'Ange privat nyckel')+'</button>':'<form id="optionalKeyForm"><label for="optionalKey">API-nyckel</label><input id="optionalKey" type="password" autocomplete="off" spellcheck="false" placeholder="primat_pk_…" value="'+esc(priceKey())+'"><p class="muted hint">Webbversionen kräver en publik nyckel. Privat nyckel används i Android-appen.</p><button class="secondary full" type="submit">Spara nyckel lokalt</button></form>')+'<p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Hantera nycklar hos Primat</a> · '+esc(priceStatus())+'</p><button class="secondary full" id="primatManage">Butiks- och produktdata</button><button class="subtle full" id="primatRemoveKey">Ta bort sparad nyckel</button></div>':'')+'</section><p class="muted hint">Småhandla · v0.6.1</p>');
+  (enabled?'<div class="primat-config">'+(nativePrimat?'<p class="muted hint">'+(nativePrimatState.hasKey?'Privat nyckel sparad krypterat':'Ingen privat nyckel sparad')+'</p><button class="secondary full" id="nativeKey">'+(nativePrimatState.hasKey?'Byt privat nyckel':'Ange privat nyckel')+'</button>':'<form id="optionalKeyForm"><label for="optionalKey">API-nyckel</label><input id="optionalKey" type="password" autocomplete="off" spellcheck="false" placeholder="primat_pk_…" value="'+esc(priceKey())+'"><p class="muted hint">Webbversionen kräver en publik nyckel. Privat nyckel används i Android-appen.</p><button class="secondary full" type="submit">Spara nyckel lokalt</button></form>')+'<p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Hantera nycklar hos Primat</a> · '+esc(priceStatus())+'</p><button class="secondary full" id="primatManage">Butiks- och produktdata</button><button class="subtle full" id="primatRemoveKey">Ta bort sparad nyckel</button></div>':'')+'</section><p class="muted hint">Småhandla · v0.6.2</p>');
   document.querySelectorAll('[data-ui-theme]').forEach(b=>b.onclick=()=>{s.theme=b.dataset.uiTheme;save();setTheme();render();openSettings()});
   document.querySelector('#enablePrimat').onchange=e=>{s.primatEnabled=e.target.checked;developerMode=false;save();render();openSettings()};
   if(enabled){
@@ -696,7 +698,7 @@ function openPrimatStorePicker(profileId){
       const x=found[+btn.dataset.physical];p.primatStore=x.key;save();closeModal();render();toast('Kopplad: '+x.name);
     });
     if(!pd.stores.length){
-      fetchBox.innerHTML=!priceHasKey()?'<button class="secondary full" id="physicalSettings">Ange API-nyckel i Inställningar</button>':!priceReady?'<p class="muted hint">Lokal prisdatabas laddas…</p>':priceBusy||priceRemaining()?'<p class="muted hint">'+esc(priceBusy?'Hämtning pågår…':priceStatus())+'</p>':'<button class="primary full" id="loadPhysical">Hämta butiksregister</button><p class="muted hint">Använder dagens API-anrop. Själva kopplingen är gratis och lokal.</p>';
+      fetchBox.innerHTML=!priceHasKey()?'<button class="secondary full" id="physicalSettings">Ange API-nyckel i Inställningar</button>':!priceReady?'<p class="muted hint">Lokal prisdatabas laddas…</p>':priceBusy?'<p class="muted hint">'+esc(priceBusy?'Hämtning pågår…':priceStatus())+'</p>':'<button class="primary full" id="loadPhysical">Hämta butiksregister</button><p class="muted hint">Hämtar från Primat. Själva kopplingen görs lokalt.</p>';
       const settings=document.querySelector('#physicalSettings');if(settings)settings.onclick=openSettings;
       const load=document.querySelector('#loadPhysical');if(load)load.onclick=async()=>{load.disabled=true;await priceRequest('stores');if(document.querySelector('#physicalFilter')===field)draw()};
     }
@@ -723,15 +725,17 @@ renderStores=function(){
   if(!panel)return;
   const section='<section class="profile-primat-link" id="profilePrimatLink"><div class="link-heading"><strong>Primat-butik</strong><span class="link-state '+(link.linked?'is-linked':'')+'">'+(link.linked?'✓ Kopplad':'Inte kopplad')+'</span></div>'+
     (link.linked?'<strong class="physical-name">'+esc(link.name)+'</strong>'+(link.city?'<span class="muted hint">'+esc(link.city)+'</span>':'')+'<span class="muted hint">'+link.count+' sparade produkter</span>':'<p class="muted hint">Koppla denna profil till en fysisk butik för priser och sortiment.</p>')+
-    '<button class="secondary full" id="choosePhysical">'+(link.linked?'Ändra Primat-butik':'Koppla till Primat-butik')+'</button></section>';
+    '<button class="secondary full" id="choosePhysical">'+(link.linked?'Ändra Primat-butik':'Koppla till Primat-butik')+'</button>'+
+    (link.linked?'<button class="primary full" id="fetchProfileProducts" '+(!priceReady||priceBusy||!priceHasKey()?'disabled':'')+'>'+(priceBusy?'Hämtar produktdata…':pd.cursors[link.key]?'Hämta fler produkter':'Hämta produktdata')+'</button><p class="muted hint">'+esc(pd.lastStatus||'Produktdata sparas lokalt.')+'</p>':'')+'</section>';
   panel.querySelector('h2').insertAdjacentHTML('afterend',section);
   document.querySelector('#choosePhysical').onclick=()=>openPrimatStorePicker(p.id);
+  const fetchProducts=document.querySelector('#fetchProfileProducts');if(fetchProducts)fetchProducts.onclick=()=>priceRequest('page','',link.key);
 };
 const preUxAssortment=drawAssortment;
 drawAssortment=function(store){
   preUxAssortment(store);
   const results=document.querySelector('#assortmentResults');if(!results)return;
-  if(!priceBusy&&!priceRemaining()&&priceHasKey()&&navigator.onLine!==false){
+  if(!priceBusy&&priceHasKey()&&navigator.onLine!==false){
     results.insertAdjacentHTML('afterend','<button class="secondary full" id="updateAssortment">Uppdatera sortiment</button>');
     document.querySelector('#updateAssortment').onclick=async()=>{document.querySelectorAll('[data-assortment-search],#updateAssortment').forEach(b=>b.disabled=true);await priceRequest('page');if(document.querySelector('#assortmentResults')&&store===priceStore())drawAssortment(store)};
   }
