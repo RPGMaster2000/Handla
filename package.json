@@ -1,6 +1,6 @@
 {
   "name": "smahandla",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "private": true,
   "scripts": {
     "android:prepare": "node scripts/prepare-android.mjs",
