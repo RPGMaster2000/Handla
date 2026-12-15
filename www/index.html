@@ -283,6 +283,7 @@ const phrases={'kålrot':0,'kålrötter':0,'gul lök':0,'riven ost':4,'crème fr
 const aliases={};const canonical={};WORDS.forEach((g,c)=>g.split('|').filter(Boolean).forEach(group=>{let ws=group.split(' ');if(group in phrases)ws=[group];for(const w of ws){if(w.length<2||['gul','riven','på','burk','färsk','fryst','frysta','frites','torkad','salta','coca','cola','creme','crème','fraiche','laktosfri','majs','bär','grönsaker'].includes(w))continue;if(!(w in aliases)){aliases[w]=c;canonical[w]=ws[0]}}}));Object.entries(phrases).forEach(([w,c])=>{aliases[w]=c;canonical[w]=w});Object.assign(aliases,{'majs':5,'bär':0,'grönsaker':0,'ärtor':8,'cola':6,'tomater':0,'knäckebröd':1,'tonfisk':5,'mjölk':4,'köttbullar':2,'pizza':8,'fralla':1,'färsk lax':3});Object.assign(canonical,{'majs':'majs','bär':'bär','grönsaker':'grönsaker','ärtor':'ärtor','cola':'cola','tomater':'tomat','knäckebröd':'knäckebröd','tonfisk':'tonfisk','mjölk':'mjölk','köttbullar':'köttbullar','pizza':'pizza','fralla':'fralla','färsk lax':'färsk lax','gurkor':'gurka','bananer':'banan','äpplen':'äpple','morötter':'morot','apelsiner':'apelsin','potatis':'potatis','ost':'ost','ägg':'ägg','grädde':'grädde','smör':'smör'});
 // Keep product variants distinct; merge only explicit inflections, not arbitrary aliases.
 Object.assign(aliases,{'risgröt':4,'matgrädde':4,'matfett':4,'margarinkub':4,'folieformer':10,'folieform':10,'muskotnöt':5,'saffran':5,'ljus sirap':5,'mörk sirap':5,'aladdin':7,'paradis':7,'rågmjöl':5,'kålrot':0,'kålrötter':0,'vaniljstång':5,'kanel':5,'kardemumma':5,'nejlika':5,'bakform':10,'bakformar':10,'chokladask':7,'julskinka':2,'grönkål':0,'rödkål':0,'risgryn':5});
+Object.assign(aliases,{'vita bönor':5,'svarta bönor':5,'röda bönor':5,'gröna bönor':5,'bruna bönor':5,'soltorkade tomater':5,'grekisk yoghurt':4,'turkisk yoghurt':4,'naturell yoghurt':4,'grekisk yogurt':4,'mascarpone':4,'tofu':4,'oumph':8,'majspinnar':7,'majspinne':7,'yalla yoggi':4,'yalla':4,'yoggi':4,'bars':7,'proteinbars':7,'proteinbar':7,'müslibars':7,'proviva':6,'havregott':5,'havregott jordgubb':5,'röda linser':5,'gröna linser':5,'gul ärtsoppa':5,'röda äpplen':0,'gröna äpplen':0,'rökt skinka':2,'kokt skinka':2,'krossad ananas':5,'chokladbollar':7,'potatisgratäng':8,'havregrynsgröt':5});
 const plurals={'kålrötter':'kålrot','folieformer':'folieform','bakformar':'bakform','bananer':'banan','gurkor':'gurka','äpplen':'äpple','päron':'päron','morötter':'morot','tomater':'tomat','apelsiner':'apelsin','clementiner':'clementin','paprikor':'paprika','citroner':'citron','avokador':'avokado','blöja':'blöjor','frallor':'fralla','tandborstar':'tandborste','klämmisar':'klämmis','räka':'räkor','bullar':'bulle','tortillas':'tortilla','mandariner':'mandarin','jordgubbar':'jordgubbar','vindruvor':'vindruvor','toapapper':'toalettpapper','shampoo':'schampo','yogurt':'yoghurt','creme fraiche':'crème fraiche'};
 const norm=s=>s.toLocaleLowerCase('sv-SE').trim().replace(/\s+/g,' ');const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);const base=CATS.map((_,i)=>i);const initial=()=>({items:[],profiles:[{id:'ica',name:'ICA Maxi (exempel)',order:[0,1,2,3,4,5,6,7,8,9,10,11,12,13]},{id:'willys',name:'Willys (exempel)',order:[0,5,1,6,7,2,3,4,8,10,9,11,12,13]}],active:'ica',learned:{},history:{},theme:'auto',hideDone:false});let s;let storageOK=true;try{const raw=localStorage.getItem('handla-v1');s=raw?JSON.parse(raw):initial();if(!s.profiles?.length||!Array.isArray(s.items))s=initial();s.learned=s.learned||{};s.history=s.history||{};s.hideDone=false}catch{storageOK=false;s=initial()}function save(){try{localStorage.setItem('handla-v1',JSON.stringify(s))}catch{storageOK=false;toast('Lokal lagring är inte tillgänglig. Ändringar kan försvinna.')}}
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));const key=x=>Object.hasOwn(plurals,norm(x))?plurals[norm(x)]:norm(x);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);const profile=()=>s.profiles.find(p=>p.id===s.active)||s.profiles[0];function departmentName(c,p=profile()){return typeof c==='number'?CATS[c]:typeof c==='string'&&c.startsWith('custom-')&&Object.hasOwn(p.departments||{},c)?p.departments[c]:undefined}
@@ -339,7 +340,7 @@ function basicDescription(raw){
 }
 
 const vagueAmount='mycket|många|flera|några|ett par|lite|en del';
-const instructionStart=/^(?:vanlig(?:t|a)?|helst|gärna|om|för|utan|med|alternativt|eller|låda|ask|mellan\s+stora|mellanstor(?:a|t)?|stora|stor|små|fullkorn|bra datum|långt datum|arla|bregott)\b/i;
+const instructionStart=/^(?:vanlig(?:t|a)?|helst|gärna|om|för|utan|med|på|alternativt|eller|låda|ask|mellan\s+stora|mellanstor(?:a|t)?|stora|stor|små|fullkorn|bra datum|långt datum|arla|bregott)(?=\s|$)/iu;
 function smsDescription(t){
   const x=String(t||'').trim().replace(/[.!?]+$/,'');
   return isDescription(x)||/^(?:om\s+(?:bra|långt|kort)\s+datum|(?:bra|långt|kort)\s+datum|mellan\s+stora(?:\s+och\s+stora)?|mellanstora(?:\s+och\s+stora)?|fullkorn)$/i.test(x);
@@ -355,6 +356,7 @@ function productPrefix(value){
 function separateDescription(raw){
   let main=String(raw).trim().replace(/^[-•*–]\s*/,'').replace(/^(?:\d+[.)])\s+/,'');
   let qty='',notes=[];
+  if(/^ost\s+på\s+bröd[.!?]?$/iu.test(main))return {name:'ost',qty:'',note:'på bröd'};
   const addNote=x=>{if(noteClean(x))notes.push(noteClean(x))};
   // Explicit multiplication or vague quantities, including a condition after the amount.
   let m=main.match(new RegExp('^(.+?)\\s*[x×]\\s*('+amountPat+'|'+vagueAmount+')(?:\\s*('+unitPat+')\\b)?(?=\\s|$)\\s*(.*)$','i'));
@@ -378,7 +380,7 @@ function separateDescription(raw){
   const head=productPrefix(name);
   if(head&&head.rest&&(smsDescription(head.rest)||instructionStart.test(head.rest))){
     // Keep established product variants intact; separate only identifiable instructions.
-    if(!knownProduct(name)){name=head.name;notes.unshift(noteClean(head.rest))}
+    if(!Object.hasOwn(aliases,norm(name))){name=head.name;notes.unshift(noteClean(head.rest))}
   }
   return {name,qty,note:notes.filter(Boolean).join(', ')};
 }
@@ -417,32 +419,45 @@ function smsChunks(text){
 function splitSmsProducts(chunk){
   const words=chunk.trim().split(/\s+/),parts=[];
   const quantityHead=new RegExp('^('+amountPat+')(?:\\s*('+unitPat+')(?=\\s|$))?\\s+(.+)$','i');
-  const headAt=i=>productPrefix(words.slice(i).join(' '));
+  const headAt=i=>i<words.length?productPrefix(words.slice(i).join(' ')):null;
   const leadQty=i=>{
     const tail=words.slice(i).join(' '),m=tail.match(quantityHead);
     return m&&productPrefix(m[3])?m:null;
   };
-  let start=0,depth=0;
+  const protectedEnd=from=>{
+    let at=from;
+    const q=leadQty(at);
+    if(q)at+=q[0].slice(0,q[0].length-q[3].length).trim().split(/\s+/).length;
+    for(let n=Math.min(6,words.length-at);n>0;n--){
+      const name=words.slice(at,at+n).join(' ').replace(/[?!.,;:]+$/,'');
+      if(Object.hasOwn(aliases,norm(name)))return at+n;
+    }
+    const learned=headAt(at);
+    if(learned&&!learned.name.split(/\s+/).slice(1).some(w=>Object.hasOwn(aliases,norm(w))))return at+learned.name.split(/\s+/).length;
+    return at+1;
+  };
+  let start=0,depth=0,protect=protectedEnd(0);
   const push=end=>{const x=words.slice(start,end).join(' ').trim();if(x)parts.push(x)};
+  const begin=i=>{start=i;protect=protectedEnd(i)};
   for(let i=0;i<words.length;i++){
-    if(i>start&&!depth){
-      const left=words.slice(start,i).join(' '),prev=words[i-1],tail=words.slice(i).join(' ');
-      const alternative=/\b(?:eller|alternativt|om|utan|med|för|till)\b/i.test(left);
+    if(i>start&&!depth&&i>=protect){
+      const left=words.slice(start,i).join(' '),prev=words[i-1];
+      const attached=/^(?:eller|alternativt|om|utan|med|för|till|på|gärna|helst)$/iu.test(prev);
+      const negative=/\b(?:inte|ingen|inga)\b/i.test(left);
       const q=leadQty(i),head=headAt(i);
       if(/^(?:och|samt)$/i.test(words[i])){
         let next=i+1;if(/^(?:gärna|helst)$/i.test(words[next]||''))next++;
-        if(!alternative&&(headAt(next)||leadQty(next))){push(i);start=next;i=next-1;continue}
+        if((headAt(next)||leadQty(next))&&!/\b(?:mellan|stor(?:a)?|små)\b/i.test(left.slice(-25))){push(i);begin(next);i=next-1;continue}
       }
-      if(q&&!alternative&&!/[x×]$/i.test(prev)&&!smsDescription(left)&&!/\b(?:inte|ingen|inga)\b/i.test(left)){
-        push(i);start=i;
-      }else if(head&&!alternative&&!/[x×]$/i.test(prev)&&!/\b(?:inte|ingen|inga|gärna|helst)\s*$/i.test(left)){
-        const whole=productPrefix(left+' '+head.name),leftParsed=separateDescription(left),leftHead=productPrefix(leftParsed.name);
-        const beginsAmount=new RegExp('^'+amountPat+'(?:\\s*'+unitPat+')?$','i').test(left)||new RegExp('^'+amountPat+'\\s*(?:'+unitPat+')?$','i').test(left);
-        const combined=whole&&norm(whole.name)===norm(left+' '+head.name);
+      if(q&&!attached&&!/[x×]$/i.test(prev)&&!smsDescription(left)&&!negative){
+        push(i);begin(i);
+      }else if(head&&!attached&&!/[x×]$/i.test(prev)&&!negative){
+        const leftParsed=separateDescription(left),leftHead=productPrefix(leftParsed.name);
         const cleanLeft=leftHead&&norm(leftHead.name)===norm(leftParsed.name);
-        // Adjacent recognized items, or a capitalized item following an existing recognized item.
-        if(!beginsAmount&&!combined&&cleanLeft&&(!leftParsed.note||/^[A-ZÅÄÖ]/.test(words[i]))&&!/^(?:[x×]|(?:\d+[.,]?\d*)|(?:kg|g|l|dl|ml|paket|påse|burk|ask|låda))$/i.test(left)){
-          push(i);start=i;
+        const descriptionLeft=/^ost\s+på\s+bröd$/iu.test(left);
+        const beginsAmount=new RegExp('^'+amountPat+'(?:\\s*'+unitPat+')?$','i').test(left);
+        if(!beginsAmount&&(cleanLeft||descriptionLeft)&&!/\b(?:eller|alternativt)\s*$/i.test(left)&&! /^(?:[x×]|(?:\d+[.,]?\d*)|(?:kg|g|l|dl|ml|paket|påse|burk|ask|låda))$/i.test(left)){
+          push(i);begin(i);
         }
       }
     }
@@ -862,7 +877,7 @@ function openSettings(){
   '<section class="backup-option"><h2>Säkerhetskopiering</h2><p class="muted hint">Spara butiker, listor och egna inställningar lokalt. API-nycklar och prisdatabas ingår inte.</p><button class="secondary full" id="exportBackup">Spara säkerhetskopia</button><button class="secondary full" id="importBackup">Återställ säkerhetskopia</button></section>'+
   '<section class="primat-option"><div class="row between"><div><h2>Primat</h2><span class="muted">Valfri pris- och sortimentstjänst</span></div><label class="primat-toggle"><input type="checkbox" id="enablePrimat" role="switch" aria-label="Aktivera Primat" '+(enabled?'checked':'')+'><span aria-hidden="true"></span></label></div>'+
   '<ul class="primat-benefits"><li>Produktpriser och medlemspriser</li><li>Beräknad inköpskostnad</li><li>Butikens sortiment och produktmatchning</li><li>Lokalt sparade produktuppgifter</li></ul><p class="muted primat-caveat">Sortimentsstatus, inte lagersaldo i realtid. API-nyckel krävs.</p>'+
-  (enabled?'<div class="primat-config">'+(nativePrimat?'<p class="muted hint">'+(nativePrimatState.hasKey?'Privat nyckel sparad krypterat':'Ingen privat nyckel sparad')+'</p><button class="secondary full" id="nativeKey">'+(nativePrimatState.hasKey?'Byt privat nyckel':'Ange privat nyckel')+'</button>':'<form id="optionalKeyForm"><label for="optionalKey">API-nyckel</label><input id="optionalKey" type="password" autocomplete="off" spellcheck="false" placeholder="primat_pk_…" value="'+esc(priceKey())+'"><p class="muted hint">Webbversionen kräver en publik nyckel. Privat nyckel används i Android-appen.</p><button class="secondary full" type="submit">Spara nyckel lokalt</button></form>')+'<p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Hantera nycklar hos Primat</a> · '+esc(priceStatus())+'</p><button class="secondary full" id="primatManage">Butiks- och produktdata</button><button class="subtle full" id="primatRemoveKey">Ta bort sparad nyckel</button></div>':'')+'</section><p class="muted hint">Småhandla · v0.6.7</p>');
+  (enabled?'<div class="primat-config">'+(nativePrimat?'<p class="muted hint">'+(nativePrimatState.hasKey?'Privat nyckel sparad krypterat':'Ingen privat nyckel sparad')+'</p><button class="secondary full" id="nativeKey">'+(nativePrimatState.hasKey?'Byt privat nyckel':'Ange privat nyckel')+'</button>':'<form id="optionalKeyForm"><label for="optionalKey">API-nyckel</label><input id="optionalKey" type="password" autocomplete="off" spellcheck="false" placeholder="primat_pk_…" value="'+esc(priceKey())+'"><p class="muted hint">Webbversionen kräver en publik nyckel. Privat nyckel används i Android-appen.</p><button class="secondary full" type="submit">Spara nyckel lokalt</button></form>')+'<p class="muted hint"><a href="https://primat.nu/konto" target="_blank" rel="noopener noreferrer">Hantera nycklar hos Primat</a> · '+esc(priceStatus())+'</p><button class="secondary full" id="primatManage">Butiks- och produktdata</button><button class="subtle full" id="primatRemoveKey">Ta bort sparad nyckel</button></div>':'')+'</section><p class="muted hint">Småhandla · v0.6.8</p>');
   document.querySelectorAll('[data-ui-theme]').forEach(b=>b.onclick=()=>{s.theme=b.dataset.uiTheme;save();setTheme();render();openSettings()});
   document.querySelector('#exportBackup').onclick=exportBackup;document.querySelector('#importBackup').onclick=importBackup;
   document.querySelector('#enablePrimat').onchange=e=>{s.primatEnabled=e.target.checked;developerMode=false;save();render();openSettings()};
