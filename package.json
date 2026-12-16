@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "android:prepare": "node scripts/prepare-android.mjs",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "test": "node scripts/check-web.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.0.0",
