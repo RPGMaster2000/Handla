@@ -80,3 +80,4 @@ Följ felgenomgången i [AGENTS.md](AGENTS.md). Ange `Första fel → vad är ve
 
 - **Paritetsfel:** Kontrollera de två HTML-kopiorna och granska skillnaden. `npm test` kontrollerar likhet och JavaScript-syntax, inte att en SMS-import fungerar rätt.
 - **Fel i SMS-importen:** Visa ett syntetiskt exempel och förväntad gruppering per vara. Full ordtäckning i Avstämning bevisar inte att mängderna hamnat på rätt varor. Om felet bara syns på Android, skilj det från vad webbläsaren kan verifiera. Rensa inte sparade listor och använd inte privata SMS eller live-Primat för att felsöka.
+- **När symtomet bara syns i en riktig SMS-import eller på Android:** Paritet och syntax kan vara gröna även om en mängd hamnar på fel vara eller importflödet skiljer sig på telefonen. Återskapa samma fel före och efter ändringen med ett anonymiserat eller syntetiskt exempel som ger samma symptom. Testa på Android om webbläsaren inte återskapar det. Rensa inte sparade listor för att verifiera.
