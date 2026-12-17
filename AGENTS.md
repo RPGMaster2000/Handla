@@ -6,3 +6,9 @@ Använd syntetiska SMS och lokala data i tester. Ändra inte Primats nätverksbu
 
 ## CI
 Run `npm test` locally. GitHub Actions checks that both HTML copies match and parses the inline JavaScript on PRs and main. This is a syntax/consistency check only; browser functionality and Android integration still require tests. No Primat calls.
+
+## När en ändring inte går att verifiera
+
+1. Redovisa första konkreta felet eller hindret: kommando eller CI-jobb, vad du observerade och vad som inte verifierades. Säg uttryckligen om testet inte kördes.
+2. Jämför uppgiften med relevanta regler i reglerna här, [CODEMAP.md](CODEMAP.md), kontraktet och närmaste test. Skilj på saknad eller inaktuell vägledning, en regel som missades, ett kodfel och ett problem med åtkomst, verktyg eller testmiljö. Markera när orsaken ännu inte är bekräftad.
+3. Föreslå minsta bestående åtgärd: exakt avsnitt och föreslagen text, eller ett avgränsat regressionstest om beteendet kan kontrolleras automatiskt. Om ingen dokumentationsändring behövs, säg det. Ändra inte reglerna, förväntade resultat eller dokumentationen för att få grönt; håll förslaget utanför patchen om uppgiften inte omfattar det.
