@@ -73,3 +73,10 @@ Undvik live-Primat för test av lokal funktionalitet. Nycklar och privata inköp
 ## Fortsatt strukturförbättring
 
 Nästa steg är att separera CSS, importer/tolkning, prislogik och rendering på ett sätt som bevarar både GitHub Pages och Android-paketeringen. Det bör göras med webbläsar- och APK-test, inte genom att flytta alla globala funktioner på en gång.
+
+## Instant: om verifieringen brister
+
+Följ felgenomgången i [AGENTS.md](AGENTS.md). Ange `Första fel → vad är verifierat? → eventuell lucka → minsta åtgärd` i PR-svaret.
+
+- **Paritetsfel:** Kontrollera de två HTML-kopiorna och granska skillnaden. `npm test` kontrollerar likhet och JavaScript-syntax, inte att en SMS-import fungerar rätt.
+- **Fel i SMS-importen:** Visa ett syntetiskt exempel och förväntad gruppering per vara. Full ordtäckning i Avstämning bevisar inte att mängderna hamnat på rätt varor. Om felet bara syns på Android, skilj det från vad webbläsaren kan verifiera. Rensa inte sparade listor och använd inte privata SMS eller live-Primat för att felsöka.
