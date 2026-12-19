@@ -305,6 +305,10 @@ const aliases={};const canonical={};WORDS.forEach((g,c)=>g.split('|').filter(Boo
 // Keep product variants distinct; merge only explicit inflections, not arbitrary aliases.
 Object.assign(aliases,{'risgröt':4,'matgrädde':4,'matfett':4,'margarinkub':4,'folieformer':10,'folieform':10,'muskotnöt':5,'saffran':5,'ljus sirap':5,'mörk sirap':5,'aladdin':7,'paradis':7,'rågmjöl':5,'kålrot':0,'kålrötter':0,'vaniljstång':5,'kanel':5,'kardemumma':5,'nejlika':5,'bakform':10,'bakformar':10,'chokladask':7,'julskinka':2,'grönkål':0,'rödkål':0,'risgryn':5});
 Object.assign(aliases,{'vita bönor':5,'svarta bönor':5,'röda bönor':5,'gröna bönor':5,'bruna bönor':5,'soltorkade tomater':5,'grekisk yoghurt':4,'turkisk yoghurt':4,'naturell yoghurt':4,'grekisk yogurt':4,'mascarpone':4,'tofu':4,'oumph':8,'majspinnar':7,'majspinne':7,'yalla yoggi':4,'yalla':4,'yoggi':4,'bars':7,'proteinbars':7,'proteinbar':7,'müslibars':7,'proviva':6,'havregott':5,'havregott jordgubb':5,'röda linser':5,'gröna linser':5,'gul ärtsoppa':5,'röda äpplen':0,'gröna äpplen':0,'rökt skinka':2,'kokt skinka':2,'krossad ananas':5,'chokladbollar':7,'potatisgratäng':8,'havregrynsgröt':5});
+// Kända felskrivningar och sammansättningar; gissa inte på okända varunamn.
+const smsProductNames={'gullök':'gul lök','jordgubbsaylt':'jordgubbssylt','bingolottos':'bingolotter','pepparkakshus och deko':'pepparkakshus och dekoration'};
+Object.assign(aliases,{'jordgubbssylt':5,'pepparkakshus':7,'pepparkakshus och dekoration':7,'blåbärssoppa':5,'fruktsoppa':5,'bingolotter':13});
+for(const [raw,name] of Object.entries(smsProductNames))aliases[raw]=aliases[name];
 const plurals={'kålrötter':'kålrot','folieformer':'folieform','bakformar':'bakform','bananer':'banan','gurkor':'gurka','äpplen':'äpple','päron':'päron','morötter':'morot','tomater':'tomat','apelsiner':'apelsin','clementiner':'clementin','paprikor':'paprika','citroner':'citron','avokador':'avokado','blöja':'blöjor','frallor':'fralla','tandborstar':'tandborste','klämmisar':'klämmis','räka':'räkor','bullar':'bulle','tortillas':'tortilla','mandariner':'mandarin','jordgubbar':'jordgubbar','vindruvor':'vindruvor','toapapper':'toalettpapper','shampoo':'schampo','yogurt':'yoghurt','creme fraiche':'crème fraiche'};
 const norm=s=>s.toLocaleLowerCase('sv-SE').trim().replace(/\s+/g,' ');const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);const base=CATS.map((_,i)=>i);const initial=()=>({items:[],profiles:[{id:'ica',name:'ICA Maxi (exempel)',order:[0,1,2,3,4,5,6,7,8,9,10,11,12,13]},{id:'willys',name:'Willys (exempel)',order:[0,5,1,6,7,2,3,4,8,10,9,11,12,13]}],active:'ica',learned:{},history:{},theme:'auto',hideDone:false});let s;let storageOK=true;try{const raw=localStorage.getItem('handla-v1');s=raw?JSON.parse(raw):initial();if(!s.profiles?.length||!Array.isArray(s.items))s=initial();s.learned=s.learned||{};s.history=s.history||{};s.hideDone=false}catch{storageOK=false;s=initial()}function save(){try{localStorage.setItem('handla-v1',JSON.stringify(s))}catch{storageOK=false;toast('Lokal lagring är inte tillgänglig. Ändringar kan försvinna.')}}
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));const key=x=>Object.hasOwn(plurals,norm(x))?plurals[norm(x)]:norm(x);const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);const profile=()=>s.profiles.find(p=>p.id===s.active)||s.profiles[0];function departmentName(c,p=profile()){return typeof c==='number'?CATS[c]:typeof c==='string'&&c.startsWith('custom-')&&Object.hasOwn(p.departments||{},c)?p.departments[c]:undefined}
@@ -366,7 +370,7 @@ const vagueAmount='mycket|många|flera|några|ett par|lite|en del';
 const instructionStart=/^(?:vanlig(?:t|a)?|helst|gärna|om|för|utan|med|på|alternativt|eller|låda|ask|mellan\s+stora|mellanstor(?:a|t)?|stora|stor|små|fullkorn|bra datum|långt datum|arla|bregott)(?=\s|$)/iu;
 function smsDescription(t){
   const x=String(t||'').trim().replace(/[.!?]+$/,'');
-  return isDescription(x)||/^(?:om\s+(?:bra|långt|kort)\s+datum|(?:bra|långt|kort)\s+datum|mellan\s+stora(?:\s+och\s+stora)?|mellanstora(?:\s+och\s+stora)?|fullkorn)$/i.test(x);
+  return isDescription(x)||/^(?:om\s+(?:bra|långt|kort)\s+datum|(?:bra|långt|kort)\s+datum|mellan\s+stora(?:\s+och\s+stora)?|mellanstora(?:\s+och\s+stora)?|fullkorn|till gratäng)$/i.test(x);
 }
 function productPrefix(value){
   const tokens=String(value).trim().split(/\s+/);
@@ -386,8 +390,8 @@ function separateDescription(raw){
   if(m&&m[1].trim()){
     main=m[1].trim();qty=formatQty(m[2],m[3]);if(m[4])addNote(m[4]);
   }
-  m=main.match(new RegExp('^('+vagueAmount+')\\s+(.+)$','i'));
-  if(!qty&&m&&productPrefix(m[2])){qty=m[1].toLowerCase();main=m[2]}
+  m=main.match(new RegExp('^('+vagueAmount+'|massa)\\s+(.+)$','i'));
+  if(!qty&&m&&productPrefix(m[2])){qty=/^massa$/i.test(m[1])?'mycket':m[1].toLowerCase();main=m[2]}
   m=main.match(new RegExp('^(.+?)\\s+('+vagueAmount+')(?=\\s|$)\\s*(.*)$','i'));
   if(!qty&&m&&productPrefix(m[1])&&(!m[3]||instructionStart.test(m[3]))){qty=m[2].toLowerCase();main=m[1];if(m[3])addNote(m[3])}
   // A trailing parenthesis is a product specification, not a separate item.
@@ -454,6 +458,7 @@ function splitSmsProducts(chunk){
     let at=from;
     const q=leadQty(at);
     if(q)at+=q[0].slice(0,q[0].length-q[3].length).trim().split(/\s+/).length;
+    else if(/^massa$/iu.test(words[at]||'')&&headAt(at+1))at++;
     for(let n=Math.min(6,words.length-at);n>0;n--){
       const name=words.slice(at,at+n).join(' ').replace(/[?!.,;:]+$/,'');
       if(Object.hasOwn(aliases,norm(name)))return at+n;
@@ -474,6 +479,11 @@ function splitSmsProducts(chunk){
       if(/^(?:och|samt)$/i.test(words[i])){
         let next=i+1;if(/^(?:gärna|helst)$/i.test(words[next]||''))next++;
         if((headAt(next)||leadQty(next))&&!/\b(?:mellan|stor(?:a)?|små)\b/i.test(left.slice(-25))){push(i);begin(next);i=next-1;continue}
+      }
+      // ”Massa” hör till den följande varan, även i text utan avskiljare.
+      if(/^massa$/iu.test(words[i])&&headAt(i+1)&&!attached&&!negative){
+        const parsed=separateDescription(left);
+        if(knownProduct(parsed.name)){push(i);begin(i);continue}
       }
       if(q&&!attached&&!/[x×]$/i.test(prev)&&!smsDescription(left)&&!negative){
         push(i);begin(i);
@@ -502,6 +512,7 @@ function parseText(text){
       if(previous&&smsDescription(raw)){previous.note=joinNotes(previous.note,raw);previous.raw+=' · '+raw;continue}
       const a=makeItem(raw);
       if(!a.name.trim())continue;
+      if(Object.hasOwn(smsProductNames,norm(a.name)))a.name=cap(smsProductNames[norm(a.name)]);
       const negative=/\b(?:inte|ingen|inga|utan|kanske|om|behöver|har|finns)\b/i.test(a.name);
       const uncertain=departmentFor(a)===13||negative||/\beller\b/i.test(a.name+' '+a.note)||/\?/.test(raw);
       out.push({...a,selected:!negative,raw,uncertain});
@@ -517,10 +528,17 @@ function renderImport(target=view){target.innerHTML=`<div class="import-intro"><
 function auditWord(value){
   const n=norm(value).replace(/\u00a0/g,' ');
   const units={'kilogram':'kg','kilo':'kg','gram':'g','liter':'l','stycken':'st','styck':'st','förpackningar':'förpackning','påsar':'påse','burkar':'burk','flaskor':'flaska','kartonger':'kartong','askar':'ask'};
-  return numWords[n]||units[n]||key(n.replace(/(\d)\.(?=\d)/g,'$1,'));
+  const equivalents={massa:'mycket',deko:'dekoration',jordgubbsaylt:'jordgubbssylt',bingolottos:'bingolotter'};
+  return numWords[n]||units[n]||equivalents[n]||key(n.replace(/(\d)\.(?=\d)/g,'$1,'));
 }
 function auditTokens(value){
-  return Array.from(String(value||'').matchAll(/\d+(?:[.,]\d+)?|[\p{L}\p{M}]+/gu),m=>({text:m[0],start:m.index,end:m.index+m[0].length,key:auditWord(m[0])}));
+  return Array.from(String(value||'').matchAll(/\d+(?:[.,]\d+)?|[\p{L}\p{M}]+/gu),m=>{
+    if(/^gullök$/iu.test(m[0]))return [
+      {text:m[0].slice(0,3),start:m.index,end:m.index+3,key:'gul'},
+      {text:m[0].slice(3),start:m.index+3,end:m.index+m[0].length,key:'lök'},
+    ];
+    return [{text:m[0],start:m.index,end:m.index+m[0].length,key:auditWord(m[0])}];
+  }).flat();
 }
 function auditImport(source,items){
   const included=items.filter(a=>a.selected&&String(a.name||'').trim()),budget=new Map();
